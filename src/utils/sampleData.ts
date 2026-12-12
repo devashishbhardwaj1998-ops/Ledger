@@ -1,5 +1,5 @@
 import { RawEmployeeRow, RawEmployerRow } from '../types';
-import { normAsset, normDate, mapGeographyToRegion, normalizeCountryCode } from './parser';
+import { normAsset, normDate, normalizeCountryCode } from './parser';
 
 /**
  * Small demo data set. It deliberately contains one example of every finding type:
@@ -80,7 +80,6 @@ export function getSampleEmployerPlanningSheet(): RawEmployerRow[] {
       week: '202638',
       day: r.day,
       geography: r.geo,
-      region: mapGeographyToRegion(r.geo) || undefined,
       inTheNews: ''
     };
   });

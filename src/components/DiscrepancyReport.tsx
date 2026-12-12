@@ -35,6 +35,7 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
   const tagCounts = useMemo(() => {
     const counts: Record<NoteTagType, number> = {
       mismatch: 0,
+      'country-mismatch': 0,
       'status-not-done': 0,
       'missing-employer': 0,
       'missing-employee': 0,
