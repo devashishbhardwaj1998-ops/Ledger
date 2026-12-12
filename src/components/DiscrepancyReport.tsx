@@ -10,9 +10,7 @@ import {
   ChevronDown,
   ChevronUp,
   Users,
-  Search,
-  UserCheck,
-  AlertTriangle
+  Search
 } from 'lucide-react';
 import { AuditReportData, NoteTagType } from '../types';
 import { NOTE_TAGS, exportReportAsCsv, exportReportAsXlsx } from '../utils/audit';
@@ -31,7 +29,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
   const [showAllClean, setShowAllClean] = useState(false);
   const [showRosterSummary, setShowRosterSummary] = useState(true);
 
-  // Dynamic counts for each note tag across all flagged items
   const tagCounts = useMemo(() => {
     const counts: Record<NoteTagType, number> = {
       mismatch: 0,
@@ -67,7 +64,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
     setActiveFilters(new Set());
   };
 
-  // Filter flagged items by analyst, note tag, and search term
   const filteredFlagged = useMemo(() => {
     return report.flagged.filter((f) => {
       if (!activeFilters.has(f.tag)) return false;
@@ -86,7 +82,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
     });
   }, [report.flagged, activeFilters, selectedAnalyst, searchTerm]);
 
-  // Filter clean items by analyst and search term
   const filteredClean = useMemo(() => {
     return report.clean.filter((c) => {
       if (selectedAnalyst !== 'all' && c.analyst.toLowerCase() !== selectedAnalyst.toLowerCase()) {
@@ -117,7 +112,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
 
   return (
     <div id="report" className="mt-12 pt-8 border-t-[3px] border-double border-[var(--card-border)]">
-      {/* Report Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-6">
         <div>
           <div className="font-mono text-[10.5px] tracking-[2px] uppercase text-[var(--brass)] font-bold mb-1">
@@ -154,7 +148,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
                   • {report.notInPlanningRowCount} Data Pull Sheet row{report.notInPlanningRowCount > 1 ? 's' : ''} skipped (analyst not in Daily Planning Sheet)
                 </span>
               )}
-
             </div>
             <div className="text-[10.5px] text-[var(--text-subtle)] pt-0.5">
               Audit Executed: {report.runAt}
@@ -162,7 +155,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
           </div>
         </div>
 
-        {/* Export Buttons */}
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
@@ -185,7 +177,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
         </div>
       </div>
 
-      {/* Metric Stats Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-5 border border-[var(--card-border)] my-6 bg-[var(--card-bg)] shadow-xs">
         <div className="p-4 sm:p-5 border-r border-b lg:border-b-0 border-[var(--card-border)]">
           <div className="font-serif font-bold text-3xl sm:text-4xl text-[var(--ink)] leading-none">
@@ -221,9 +212,9 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
         <div className="p-4 sm:p-5 border-r border-[var(--card-border)] bg-[var(--flag-bg)]/40">
           <div className="font-serif font-bold text-3xl sm:text-4xl text-[var(--flag)] leading-none flex items-baseline gap-2">
             <span>{report.flagged.length}</span>
-            {tagCounts.mismatch > 0 && (
+            {(tagCounts.mismatch + tagCounts['country-mismatch']) > 0 && (
               <span className="font-mono text-[11px] font-semibold text-[var(--flag)] bg-[var(--flag-bg)] px-1.5 py-0.5 border border-[var(--flag-border)]">
-                {tagCounts.mismatch} Mismatch{tagCounts.mismatch > 1 ? 'es' : ''}
+                {tagCounts.mismatch + tagCounts['country-mismatch']} Mismatch{(tagCounts.mismatch + tagCounts['country-mismatch']) > 1 ? 'es' : ''}
               </span>
             )}
           </div>
@@ -244,7 +235,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
         </div>
       </div>
 
-      {/* Analyst Scorecard Roster Accordion */}
       {report.analysts.length > 0 && (
         <div className="mb-8 border border-[var(--card-border)] bg-[var(--card-bg)] shadow-xs">
           <div
@@ -275,7 +265,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
 
           {showRosterSummary && (
             <div className="p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-72 overflow-y-auto custom-scrollbar">
-              {/* "All Analysts" master card */}
               <div
                 onClick={() => setSelectedAnalyst('all')}
                 className={`p-3 border cursor-pointer transition-all ${
@@ -300,7 +289,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
                 </div>
               </div>
 
-              {/* Individual analyst cards */}
               {report.analysts.map((a) => {
                 const isSelected = selectedAnalyst.toLowerCase() === a.analystName.toLowerCase();
                 const isClean = a.flaggedCount === 0;
@@ -344,9 +332,7 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
         </div>
       )}
 
-      {/* Control Strip: Active Analyst Filter + Search + Discrepancy Note Type Filters */}
       <div className="mb-6 p-4 bg-[var(--card-bg)] border border-[var(--card-border)] space-y-4">
-        {/* Row 1: Analyst selection dropdown & Search box */}
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           <div className="sm:col-span-6 flex items-center gap-2">
             <span className="font-mono text-[11px] font-semibold uppercase text-[var(--text-muted)] whitespace-nowrap">
@@ -399,7 +385,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
           </div>
         </div>
 
-        {/* Row 2: Note type checkboxes */}
         <div className="pt-3 border-t border-[var(--rule-subtle)]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div className="font-mono text-[10px] tracking-[2px] uppercase text-[var(--brass)] font-bold flex items-center gap-1.5">
@@ -453,7 +438,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
         </div>
       </div>
 
-      {/* Flagged Discrepancies Table */}
       <div className="mb-10">
         <div className="flex items-center gap-3 font-mono text-[11.5px] tracking-[1.5px] uppercase text-[var(--brass)] font-bold mb-2">
           <span>
@@ -485,7 +469,7 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
             </thead>
             <tbody>
               {filteredFlagged.map((f) => {
-                const isMismatch = f.tag === 'mismatch';
+                const isMismatch = f.tag === 'mismatch' || f.tag === 'country-mismatch';
                 return (
                   <tr
                     key={f.id}
@@ -561,7 +545,6 @@ export const DiscrepancyReport: React.FC<DiscrepancyReportProps> = ({ report }) 
         </div>
       </div>
 
-      {/* Matched Clean Table */}
       <div className="mb-8">
         <div className="flex items-center gap-3 font-mono text-[11.5px] tracking-[1.5px] uppercase text-[var(--brass)] font-bold mb-2">
           <span>

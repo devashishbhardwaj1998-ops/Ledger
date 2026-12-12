@@ -119,7 +119,6 @@ export function runInvestigation(
     return false;
   };
 
-  // 1. Determine Scope for Employer (Daily Planning) Rows by Week / Date
   let planRowsInScope = employerRows.filter((r) => Boolean(r.assetName && r.assetName.trim()));
 
   if (selectedWeekId && selectedWeekId !== 'all') {
@@ -135,7 +134,6 @@ export function runInvestigation(
     });
   }
 
-  // Exclude disabled analysts from planning rows
   planRowsInScope = planRowsInScope.filter((r) => !isAnalystDisabled(r.employee));
 
   const planDates = planRowsInScope
@@ -145,7 +143,6 @@ export function runInvestigation(
   const effectiveStart = windowStart || (planDates.length ? planDates[0] : '');
   const effectiveEnd = windowEnd || (planDates.length ? planDates[planDates.length - 1] : '');
 
-  // 2. Determine Scope for Employee (Data Pull / Timesheet) Rows
   const timesheetWeeks = new Set<string>();
   planRowsInScope.forEach((r) => {
     if (r.date) {
@@ -157,7 +154,6 @@ export function runInvestigation(
   let ignoredTimeRows = 0;
   let notInPlanningRows = 0;
 
-  // Only active (non-disabled) analysts named in the Daily Planning Sheet are audited.
   const planningAnalysts = Array.from(
     new Set(
       planRowsInScope
@@ -192,7 +188,6 @@ export function runInvestigation(
     return true;
   });
 
-  // 3. Collect Unique Active Analysts from Planning Sheet
   const analystMap = new Map<string, { canonicalName: string; nameKey: string }>();
   planRowsInScope.forEach((r) => {
     if (r.employee && r.employee.trim()) {
@@ -216,7 +211,6 @@ export function runInvestigation(
   let overallTotalMinutes = 0;
   let globalTaskCounter = 1;
 
-  // 4. Cross-check entries per analyst
   for (const analyst of targetAnalysts) {
     const { canonicalName, nameKey } = analyst;
 
@@ -381,7 +375,6 @@ export function runInvestigation(
         continue;
       }
 
-      // 1. Category + Asset Match
       const categoryPlanMatch = planItems.find(
         (p) =>
           !matchedPlanIds.has(p.id) &&
@@ -443,7 +436,6 @@ export function runInvestigation(
         continue;
       }
 
-      // 2. Same-Axis Category Mismatch
       const sameAxisMismatch = planItems.find(
         (p) => !matchedPlanIds.has(p.id) && p.assetKey === pull.assetKey && p.axis === pull.axis
       );
@@ -475,7 +467,6 @@ export function runInvestigation(
         continue;
       }
 
-      // 3. General Mismatch across any axis for this asset
       const generalMismatch = planItems.find(
         (p) => !matchedPlanIds.has(p.id) && p.assetKey === pull.assetKey
       );
@@ -507,7 +498,6 @@ export function runInvestigation(
         continue;
       }
 
-      // 4. Missing in Daily Planning Sheet
       if (nearMissAssetKeys.has(pull.assetKey)) {
         analystFlaggedMinutes += pull.minutes;
         continue;
@@ -530,7 +520,6 @@ export function runInvestigation(
       analystFlaggedMinutes += pull.minutes;
     }
 
-    // 5. Remaining plan items missing in Data Pull Sheet
     for (const plan of planItems) {
       if (!matchedPlanIds.has(plan.id)) {
         if (nearMissAssetKeys.has(plan.assetKey)) continue;

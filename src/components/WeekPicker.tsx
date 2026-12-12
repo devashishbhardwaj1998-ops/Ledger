@@ -121,7 +121,6 @@ export const WeekPicker: React.FC<WeekPickerProps> = ({
 
   return (
     <div className="bg-[var(--paper-card)] border-2 border-[var(--card-border)] p-5 sm:p-7 shadow-[4px_4px_0px_0px_var(--card-border)] mb-8 transition-colors">
-      {/* Header */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 pb-5 border-b border-[var(--rule)]">
         <div>
           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--brass)] flex items-center gap-2 mb-1">
@@ -146,7 +145,6 @@ export const WeekPicker: React.FC<WeekPickerProps> = ({
         </div>
       </div>
 
-      {/* Week Selector and Date Window Controls */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 mt-5">
         <div className="md:col-span-6 flex flex-col justify-between">
           <div>
@@ -243,7 +241,6 @@ export const WeekPicker: React.FC<WeekPickerProps> = ({
         </div>
       </div>
 
-      {/* Analyst Enable / Disable Roster */}
       {analystRoster.length > 0 && (
         <div className="mt-5 pt-4 border-t border-[var(--rule)]">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">

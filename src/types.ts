@@ -9,7 +9,7 @@ export interface RawEmployeeRow {
   date: string | null;
   minutes: number;
   type: string;
-  country?: string; // Column C: titled "Country" / "countryCode"
+  country?: string;
 }
 
 export interface RawEmployerRow {

@@ -13,30 +13,18 @@ export function normAsset(s: unknown): string {
 }
 
 const MONTH_NAME_MAP: Record<string, string> = {
-  jan: '01',
-  january: '01',
-  feb: '02',
-  february: '02',
-  mar: '03',
-  march: '03',
-  apr: '04',
-  april: '04',
+  jan: '01', january: '01',
+  feb: '02', february: '02',
+  mar: '03', march: '03',
+  apr: '04', april: '04',
   may: '05',
-  jun: '06',
-  june: '06',
-  jul: '07',
-  july: '07',
-  aug: '08',
-  august: '08',
-  sep: '09',
-  sept: '09',
-  september: '09',
-  oct: '10',
-  october: '10',
-  nov: '11',
-  november: '11',
-  dec: '12',
-  december: '12'
+  jun: '06', june: '06',
+  jul: '07', july: '07',
+  aug: '08', august: '08',
+  sep: '09', sept: '09', september: '09',
+  oct: '10', october: '10',
+  nov: '11', november: '11',
+  dec: '12', december: '12'
 };
 
 function normalizeYearNumber(rawYear: string | number): string {
@@ -87,7 +75,6 @@ export function normDate(v: unknown): string | null {
     .replace(/\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?.*$/i, '')
     .trim();
 
-  // 1. Format: DD-MMM-YY or DD-MMM-YYYY (e.g., "29-Nov-2026", "02-Aug-26")
   let m = dateOnlyStr.match(/^(\d{1,2})[-\/\.\s]([a-zA-Z]{3,9})[-\/\.\s](\d{2,4})/);
   if (m) {
     const day = String(m[1]).padStart(2, '0');
@@ -96,7 +83,6 @@ export function normDate(v: unknown): string | null {
     if (month) return `${year}-${month}-${day}`;
   }
 
-  // 2. Format: MMM-DD-YY or MMM-DD-YYYY
   m = dateOnlyStr.match(/^([a-zA-Z]{3,9})[-\/\.\s](\d{1,2})(?:,?)?[-\/\.\s](\d{2,4})/);
   if (m) {
     const month = MONTH_NAME_MAP[m[1].toLowerCase()];
@@ -105,7 +91,6 @@ export function normDate(v: unknown): string | null {
     if (month) return `${year}-${month}-${day}`;
   }
 
-  // 3. Format: YYYY-MM-DD or YYYY/MM/DD
   m = dateOnlyStr.match(/^(\d{4})[-\/\.](\d{1,2})[-\/\.](\d{1,2})/);
   if (m) {
     const year = m[1];
@@ -114,7 +99,6 @@ export function normDate(v: unknown): string | null {
     return `${year}-${month}-${day}`;
   }
 
-  // 4. Format: Numeric dates with separators
   m = dateOnlyStr.match(/^(\d{1,2})([-\/\.])(\d{1,2})[-\/\.](\d{2,4})/);
   if (m) {
     const n1 = parseInt(m[1], 10);
@@ -302,7 +286,6 @@ export function readSheet(
 }
 
 const COUNTRY_ALIASES: Record<string, string> = {
-  // Common 2-letter / 3-letter / name aliases
   us: 'US', usa: 'US', unitedstates: 'US', unitedstatesofamerica: 'US', america: 'US',
   gb: 'GB', uk: 'GB', gbr: 'GB', unitedkingdom: 'GB', greatbritain: 'GB', britain: 'GB',
   england: 'GB', scotland: 'GB', wales: 'GB', northernireland: 'GB', uknice: 'GB', ukandnice: 'GB',
@@ -350,18 +333,12 @@ const COUNTRY_ALIASES: Record<string, string> = {
   nz: 'NZ', nzl: 'NZ', newzealand: 'NZ'
 };
 
-/**
- * Normalizes a country/geography string into a canonical uppercase code (e.g. "UK" -> "GB",
- * "IND" -> "IN", "fr" -> "FR") so direct 1-to-1 comparisons between Daily Planning Sheet
- * Geography and Data Pull countryCode work seamlessly without hardcoded region lists.
- */
 export function normalizeCountryCode(val?: unknown): string {
   if (val === null || val === undefined) return '';
   const raw = String(val).trim();
   if (!raw) return '';
   const key = raw.toLowerCase().replace(/[^a-z]/g, '');
   if (COUNTRY_ALIASES[key]) return COUNTRY_ALIASES[key];
-  // If raw contains multiple codes separated by slash/comma, preserve clean uppercase token
   return raw.toUpperCase().replace(/\s+/g, ' ').trim();
 }
 

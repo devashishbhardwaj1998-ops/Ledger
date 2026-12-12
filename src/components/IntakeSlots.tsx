@@ -154,7 +154,6 @@ export const IntakeSlots: React.FC<IntakeSlotsProps> = ({
   return (
     <div className="mb-6">
       <div className="grid grid-cols-1 md:grid-cols-2 border border-[var(--card-border)] bg-[var(--card-bg)]">
-        {/* Exhibit A Slot */}
         <div className="p-5 sm:p-6 border-b md:border-b-0 md:border-r border-[var(--card-border)] flex flex-col justify-between">
           <div>
             <span className="font-mono text-[10px] tracking-[2px] uppercase text-[var(--brass)] block mb-1 font-bold">
@@ -236,7 +235,6 @@ export const IntakeSlots: React.FC<IntakeSlotsProps> = ({
           </div>
         </div>
 
-        {/* Exhibit B Slot */}
         <div className="p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <span className="font-mono text-[10px] tracking-[2px] uppercase text-[var(--brass)] block mb-1 font-bold">
